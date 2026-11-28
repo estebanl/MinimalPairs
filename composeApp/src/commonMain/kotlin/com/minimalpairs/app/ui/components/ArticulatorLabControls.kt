@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalUriHandler
 import minimalpairs.composeapp.generated.resources.Res
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
@@ -101,9 +100,9 @@ fun LabModeTabs(selected: Int, onSelect: (Int) -> Unit, vowelModes: Boolean = tr
                         contentColor = if (selected == index) scheme.background else scheme.onBackground) {
                         Row(Modifier.fillMaxHeight().selectable(selected == index, role = Role.Tab, onClick = { onSelect(index) })
                             .semantics { contentDescription = descriptions[index] }
-                            .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
+                            .heightIn(min = 48.dp).padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+                            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)) {
                             LabIcon(icons[index], Modifier.size(16.dp))
                             Text(labels[index], fontSize = 12.sp, lineHeight = 17.sp)
                         }
@@ -118,9 +117,8 @@ fun LabModeTabs(selected: Int, onSelect: (Int) -> Unit, vowelModes: Boolean = tr
 fun LabRecordingCredits(wordExamples: Boolean = false) {
     var showCredits by remember { mutableStateOf(false) }
     var credits by remember { mutableStateOf("") }
-    val uriHandler = LocalUriHandler.current
     LaunchedEffect(showCredits, wordExamples) {
-        if (showCredits) credits = if (wordExamples) "Word examples generated with ElevenLabs. These recordings are also used in Listen.\n\nhttps://elevenlabs.io/"
+        if (showCredits) credits = if (wordExamples) "Word examples are AI-generated speech. These recordings are also used in Listen."
         else Res.readBytes("files/audio/phonemes/CREDITS.txt").decodeToString()
     }
     if (showCredits) {
@@ -130,9 +128,6 @@ fun LabRecordingCredits(wordExamples: Boolean = false) {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(credits, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { uriHandler.openUri("https://elevenlabs.io/") }) {
-                        Text("About ElevenLabs")
-                    }
                 }
             },
             confirmButton = { TextButton(onClick = { showCredits = false }) { Text("Close") } }
