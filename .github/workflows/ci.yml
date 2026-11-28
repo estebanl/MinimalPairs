@@ -38,6 +38,18 @@ jobs:
       - name: Run Android host tests
         run: ./gradlew :composeApp:testAndroidHostTest --console=plain
 
+      - name: Show failed test details
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('composeApp/build/test-results/**/*.xml', recursive=True):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  for f in case.findall('failure'):
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{(f.get('message') or '').splitlines()[0] if f.get('message') else 'failed'}")
+                      print((f.text or '')[:4000])
+          PY
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
