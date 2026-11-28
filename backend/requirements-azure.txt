@@ -1,4 +1,4 @@
-azure-functions>=1.21,<2
+azure-functions>=2.4.0,<3
 fastapi>=0.110,<1
 python-multipart>=0.0.9
 pydantic>=2.14.4,<3
