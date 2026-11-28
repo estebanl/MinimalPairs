@@ -30,7 +30,7 @@ jobs:
 
       # Caches Gradle dependencies and build cache, and validates the wrapper.
       # Cache entries are only written from main, so PRs read but never poison it.
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       # --continue runs both test tasks even if one fails, so a PR sees every failure at once.
       - name: Run JVM and Android host tests
