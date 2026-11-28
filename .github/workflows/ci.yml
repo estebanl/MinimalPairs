@@ -32,11 +32,9 @@ jobs:
       # Cache entries are only written from main, so PRs read but never poison it.
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Run JVM tests
-        run: ./gradlew :composeApp:jvmTest --console=plain
-
-      - name: Run Android host tests
-        run: ./gradlew :composeApp:testAndroidHostTest --console=plain
+      # --continue runs both test tasks even if one fails, so a PR sees every failure at once.
+      - name: Run JVM and Android host tests
+        run: ./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest --continue --console=plain
 
       - name: Show failed test details
         if: failure()
@@ -52,7 +50,7 @@ jobs:
 
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: kotlin-test-reports
           path: composeApp/build/reports/tests/

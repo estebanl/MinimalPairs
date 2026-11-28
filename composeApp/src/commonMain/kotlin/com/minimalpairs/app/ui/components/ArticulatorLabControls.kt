@@ -100,9 +100,9 @@ fun LabModeTabs(selected: Int, onSelect: (Int) -> Unit, vowelModes: Boolean = tr
                         contentColor = if (selected == index) scheme.background else scheme.onBackground) {
                         Row(Modifier.fillMaxHeight().selectable(selected == index, role = Role.Tab, onClick = { onSelect(index) })
                             .semantics { contentDescription = descriptions[index] }
-                            .heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 8.dp),
+                            .heightIn(min = 48.dp).padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+                            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)) {
                             LabIcon(icons[index], Modifier.size(16.dp))
                             Text(labels[index], fontSize = 12.sp, lineHeight = 17.sp)
                         }
