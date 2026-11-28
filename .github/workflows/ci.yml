@@ -36,6 +36,10 @@ jobs:
       - name: Run JVM and Android host tests
         run: ./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest --continue --console=plain
 
+      # Packages the Play Store host app, so a broken manifest or dependency shows up before a release.
+      - name: Build Android app
+        run: ./gradlew :androidApp:assembleDebug --console=plain
+
       - name: Show failed test details
         if: failure()
         run: |

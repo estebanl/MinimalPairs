@@ -4,7 +4,7 @@
 
 - `composeApp/src/commonMain/` holds shared Kotlin/Compose UI, domain logic, data storage, and `composeResources/` assets. Platform implementations live in `androidMain`, `iosMain`, and `jvmMain`.
 - `composeApp/src/commonTest/` contains shared tests; `jvmTest/` adds persistence and rendered UI checks. Room schema snapshots live in `composeApp/schemas/`.
-- `iosApp/` contains the Xcode host application. The Android target is a library requiring a host Activity.
+- `iosApp/` contains the Xcode host application. The `:composeApp` Android target is a library; `androidApp/` is its host Activity and the app published to Google Play (see `docs/ANDROID_PLAY_PUBLISHING.md`).
 - `backend/app/main.py` implements the FastAPI phoneme scorer; `backend/tests/` contains API tests.
 - `specs/` defines behavior and contracts; `docs/` provides operational guides. `scripts/`, `design/`, and `third_party/` hold tooling, design references, and vendored resources.
 
