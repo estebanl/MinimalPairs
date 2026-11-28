@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kotlin:
+    name: Kotlin tests (JVM + Android host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Caches Gradle dependencies and build cache, and validates the wrapper.
+      # Cache entries are only written from main, so PRs read but never poison it.
+      - uses: gradle/actions/setup-gradle@v5
+
+      # --continue runs both test tasks even if one fails, so a PR sees every failure at once.
+      - name: Run JVM and Android host tests
+        run: ./gradlew :composeApp:jvmTest :composeApp:testAndroidHostTest --continue --console=plain
+
+      - name: Show failed test details
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('composeApp/build/test-results/**/*.xml', recursive=True):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  for f in case.findall('failure'):
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{(f.get('message') or '').splitlines()[0] if f.get('message') else 'failed'}")
+                      print((f.text or '')[:4000])
+          PY
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: kotlin-test-reports
+          path: composeApp/build/reports/tests/
+          retention-days: 7
+
+  python:
+    name: Python tests (backend + scripts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest tests
+
+      - name: Run script tests
+        run: python -m pytest scripts/tests
