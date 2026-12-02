@@ -61,14 +61,14 @@ For a runtime check of navigation and persistence after an app restart, follow t
 `androidApp/` is a launcher app that hosts the shared library. Build and install it on a connected device or emulator with `./gradlew :androidApp:installDebug` (requires the Android SDK). To enable server scoring, pass the scorer connection once at launch; it is kept in app-private storage for later launches from the app icon:
 
 ```
-adb shell am start -n com.minimalpairs.android/.MainActivity --es scorer_base_url <url> --es scorer_function_key <key>
+adb shell am start -n com.estebanl.minimalpairs/.MainActivity --es scorer_base_url <url> --es scorer_function_key <key>
 ```
 
 Pass `--ez scorer_clear true` to remove a saved connection. Without one, Speak uses the labeled offline acoustic estimate.
 
 ### Android integration
 
-The `composeApp` Android target is a library. A host Activity should provide a lifecycle-aware Decompose `ComponentContext` and render `MinimalPairsApp(componentContext)`. Hosts managing the root themselves can call `createAndroidRootComponent(context, componentContext)` and pass the result to `RootScreen`. Both entry points initialize progress storage with the application context before creating the root. Destroy the supplied component lifecycle when the host is finished so database and audio resources are released.
+`androidApp/` is the installable app (`com.estebanl.minimalpairs`) published to Google Play; see the [Google Play internal testing guide](docs/ANDROID_PLAY_PUBLISHING.md). The `:composeApp` Android target is a library. A host Activity should provide a lifecycle-aware Decompose `ComponentContext` and render `MinimalPairsApp(componentContext)`. Hosts managing the root themselves can call `createAndroidRootComponent(context, componentContext)` and pass the result to `RootScreen`. Both entry points initialize progress storage with the application context before creating the root. Destroy the supplied component lifecycle when the host is finished so database and audio resources are released.
 
 Listening streaks and reviews exclude speaking, Stories, and Rhythm. Histories store scores and target metadata, not recorded audio. Exporting a backup and importing it on another device provides manual transfer. Automatic cloud synchronization and account infrastructure are not implemented.
 
@@ -80,5 +80,6 @@ Listening streaks and reviews exclude speaking, Stories, and Rhythm. Histories s
 
 - Run on connected iOS device: `./scripts/run_ios.sh` (alias of `./scripts/run_on_device.sh`; defaults to connected iPhone `esteban.lopez` and Azure scoring). Azure CLI must be signed in. The connection is provisioned at runtime and retained in device Keychain for app-icon launches. Use `--no-azure-scorer` to use a saved or caller-provided connection. See [iPhone scorer setup](docs/AZURE_SCORER.md#iphone-speak-connection).
 - [TestFlight Publishing Guide](file:///Users/estebanlopez/dev/MinimalPairs/docs/TESTFLIGHT_PUBLISHING.md) — Comprehensive guide and CLI workflow for building and distributing to Apple TestFlight.
+- [Google Play internal testing guide](docs/ANDROID_PLAY_PUBLISHING.md) — GitHub Actions workflow that publishes signed Android bundles to Play internal testing.
 - Automated TestFlight script: [`./scripts/publish_testflight.sh`](file:///Users/estebanlopez/dev/MinimalPairs/scripts/publish_testflight.sh).
 

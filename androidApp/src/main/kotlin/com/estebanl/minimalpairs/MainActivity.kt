@@ -1,4 +1,4 @@
-package com.minimalpairs.android
+package com.estebanl.minimalpairs
 
 import android.content.Context
 import android.content.Intent
@@ -12,7 +12,7 @@ import com.minimalpairs.app.data.remote.PhonemeScorerConfiguration
 import com.minimalpairs.app.ui.screens.RootScreen
 
 /**
- * Launcher host for the shared Minimal Pairs library.
+ * Play Store and launcher host for the shared Minimal Pairs UI in :composeApp.
  *
  * The root component is created once per Activity instance from a lifecycle-aware
  * Decompose context, so it is destroyed with the Activity and restores state
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
 
 /**
  * Optional scorer connection supplied at launch, for example:
- * `adb shell am start -n com.minimalpairs.android/.MainActivity --es scorer_base_url <url> --es scorer_function_key <key>`
+ * `adb shell am start -n com.estebanl.minimalpairs/.MainActivity --es scorer_base_url <url> --es scorer_function_key <key>`
  *
  * Values are kept in app-private preferences so later launches from the app icon keep
  * scoring. Pass `--ez scorer_clear true` to remove them. Without a connection, scoring

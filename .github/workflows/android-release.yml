@@ -1,0 +1,134 @@
+name: Android release
+
+# Builds a signed App Bundle and uploads it to the Google Play internal testing track.
+# Runs only from a manual dispatch or a version tag, never from pull requests, so
+# signing keys and Play credentials are never exposed to code from forks.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to Play internal testing (off = only build the signed bundle as a workflow artifact)
+        type: boolean
+        default: true
+      version_name:
+        description: Version name shown in Play (defaults to 1.0.0)
+        type: string
+        required: false
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and upload to Play internal testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Holds the signing and Play secrets. Restrict it to main and v* tags in repo settings.
+    environment: google-play
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            name="${REF_NAME#v}"
+          else
+            name="${INPUT_VERSION_NAME:-1.0.0}"
+          fi
+          if [[ ! "$name" =~ ^[0-9A-Za-z.+-]+$ ]]; then
+            echo "::error::Version name '$name' has unexpected characters."
+            exit 1
+          fi
+          # A starting point only. On upload, Gradle Play Publisher raises it above the
+          # highest version code Play already has, so collisions cannot happen.
+          echo "code=$((100 + RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Decode upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          for var in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!var}" ]]; then
+              echo "::error::Signing secret for $var is missing. See docs/android-release.md."
+              exit 1
+            fi
+          done
+          keystore="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          echo "ANDROID_UPLOAD_STORE_FILE=$keystore" >> "$GITHUB_ENV"
+
+      - name: Check Play credentials
+        if: github.event_name == 'push' || inputs.upload
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [[ -z "$PLAY_JSON" ]]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON secret is missing. See docs/android-release.md."
+            exit 1
+          fi
+
+      - name: Build signed bundle
+        env:
+          ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: >
+          ./gradlew :androidApp:bundleRelease --console=plain
+          -PversionCode=${{ steps.version.outputs.code }}
+          -PversionName=${{ steps.version.outputs.name }}
+
+      - name: Verify bundle signature
+        run: |
+          bundle=$(ls androidApp/build/outputs/bundle/release/*.aab)
+          jarsigner -verify "$bundle" | tee "$RUNNER_TEMP/verify.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/verify.txt"
+
+      - name: Upload to Play internal testing
+        if: github.event_name == 'push' || inputs.upload
+        env:
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ANDROID_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: >
+          ./gradlew :androidApp:publishReleaseBundle --console=plain
+          -PversionCode=${{ steps.version.outputs.code }}
+          -PversionName=${{ steps.version.outputs.name }}
+
+      # Lets the first release be uploaded by hand in Play Console, which Google requires.
+      - name: Keep signed bundle
+        if: github.event_name == 'workflow_dispatch' && !inputs.upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: minimalpairs-release-aab
+          path: androidApp/build/outputs/bundle/release/*.aab
+          retention-days: 3
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
