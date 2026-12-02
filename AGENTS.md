@@ -16,6 +16,7 @@ Use the Gradle wrapper from the repository root. The JVM toolchain targets Java 
 - `./gradlew :composeApp:jvmTest` — run shared and JVM-specific tests.
 - `./gradlew :composeApp:testAndroidHostTest` — run Android host tests.
 - `./gradlew :composeApp:compileAndroidMain` — compile the Android library.
+- `./gradlew :androidApp:assembleDebug` — build the Android app APK (`:androidApp:installDebug` installs it on a connected device).
 - `./gradlew :composeApp:compileKotlinIosSimulatorArm64` — compile Kotlin for the Apple Silicon iOS simulator.
 
 From `backend/`, install dependencies in a virtual environment with `python -m pip install -r requirements.txt`. Run `python -m uvicorn app.main:app --reload` for local development and `python -m pytest tests` for API tests.

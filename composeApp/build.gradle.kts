@@ -27,7 +27,7 @@ kotlin {
         withHostTest {
         }
 
-        // Package Compose resources (strings, audio, images) into the app that hosts this library.
+        // Package Compose resources (strings, audio, images, JSON) into consuming Android apps.
         androidResources {
             enable = true
         }

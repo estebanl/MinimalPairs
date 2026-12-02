@@ -26,6 +26,10 @@ android {
         versionName = (findProperty("versionName") as String?) ?: "1.0.0"
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     signingConfigs {
         if (uploadStoreFile != null) {
             create("upload") {
@@ -49,6 +53,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
