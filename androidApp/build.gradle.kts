@@ -68,6 +68,10 @@ dependencies {
 
 play {
     // Credentials come from the ANDROID_PUBLISHER_CREDENTIALS environment variable (CI secret).
+    // Without them the plugin stays off, so bundleRelease still works for local builds and for
+    // CI runs with upload turned off. With AUTO resolution on, the plugin would otherwise ask
+    // Play for version codes during every build and fail with "No credentials specified".
+    enabled.set(!System.getenv("ANDROID_PUBLISHER_CREDENTIALS").isNullOrBlank())
     track.set("internal")
     releaseStatus.set(ReleaseStatus.COMPLETED)
     defaultToAppBundles.set(true)

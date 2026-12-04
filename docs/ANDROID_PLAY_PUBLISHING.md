@@ -63,6 +63,18 @@ Google's API cannot upload to an app that has never had a release, so the first 
 2. Download the `minimalpairs-release-aab` artifact from the run and unzip it.
 3. In Play Console → **Internal testing → Create new release**, accept Play App Signing, upload the `.aab`, and roll it out.
 
+You can also build the signed bundle on your own machine. The signing secrets live in Doppler (project `minimal-pairs`, config `dev`) under the same `ANDROID_UPLOAD_*` names:
+
+```bash
+tmp=$(mktemp -d)
+doppler secrets get ANDROID_UPLOAD_KEYSTORE_BASE64 --plain --project minimal-pairs --config dev | base64 --decode > "$tmp/upload.jks"
+ANDROID_UPLOAD_STORE_FILE="$tmp/upload.jks" doppler run --project minimal-pairs --config dev -- \
+  ./gradlew :androidApp:bundleRelease -PversionCode=1 -PversionName=1.0.0
+rm -rf "$tmp"
+```
+
+The bundle lands in `androidApp/build/outputs/bundle/release/`. Gradle Play Publisher stays off unless `ANDROID_PUBLISHER_CREDENTIALS` is set, so this build never contacts Play.
+
 ### Step 5: Create the service account
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), pick or create a project and enable the **Google Play Android Developer API**.
