@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a bug in the app or pronunciation scorer backend
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! For security vulnerabilities, please use [private vulnerability reporting](https://github.com/estebanl/MinimalPairs/security/advisories/new) instead.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Component
+      options:
+        - Android
+        - iOS
+        - Desktop (JVM)
+        - Backend scorer (Python)
+        - Build / Tooling
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap / select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste any relevant error output, stack traces, or screenshots.
