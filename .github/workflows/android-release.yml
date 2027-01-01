@@ -32,7 +32,7 @@ jobs:
     # Holds the signing and Play secrets. Restrict it to main and v* tags in repo settings.
     environment: google-play
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
